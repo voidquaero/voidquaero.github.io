@@ -4,7 +4,13 @@
 <link href="https://voidquaero.github.io/"/>
 <link rel="self" href="https://voidquaero.github.io/atom.xml"/>
 <id>https://voidquaero.github.io/</id>
-<updated>2026-12-19T13:15:22.943Z</updated>
+<updated>2026-11-21T00:00:00.000Z</updated>
 <author><name>Juhyuk Lee</name></author>
-
+<entry>
+  <title>Catalysis Beyond Equilibrium</title>
+  <link href="https://voidquaero.github.io/notes/catalysis-beyond-equilibrium/"/>
+  <id>https://voidquaero.github.io/notes/catalysis-beyond-equilibrium/</id>
+  <updated>2026-11-21T00:00:00.000Z</updated>
+  <summary>Slides from my RxN Organic Chemistry Division seminar: kinetic asymmetry gives chemistry a direction.</summary>
+</entry>
 </feed>
