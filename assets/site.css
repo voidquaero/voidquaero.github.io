@@ -1,0 +1,483 @@
+/* ==========================================================================
+   Research site: frosted glass over a blurred colour field.
+   Two glass layers: the side panel (thin, tinted) and the reading sheet
+   (dense, near-white) so long text keeps full contrast.
+   ========================================================================== */
+
+:root {
+  --ground: #F4F6FA;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #5B6779;
+  --panel-ink-3: #2A3B5C;
+  --rule: rgba(15, 23, 42, 0.08);
+  --rule-2: rgba(15, 23, 42, 0.14);
+  --accent: #2457D6;
+  --accent-ink: #1E44B8;
+  --tint: rgba(36, 87, 214, 0.07);
+
+  --glass-thin: rgba(255, 255, 255, 0.46);
+  --glass-thick: rgba(255, 255, 255, 0.74);
+  --glass-edge: rgba(255, 255, 255, 0.78);
+  --blur-thin: blur(30px) saturate(180%);
+  --blur-thick: blur(40px) saturate(160%);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 32px -14px rgba(15, 23, 42, 0.16);
+
+  --sans: "Mona Sans", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --serif: "Source Serif 4", "Pretendard Variable", Pretendard, Georgia, serif;
+  --ko: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, "Pretendard Variable", Pretendard, monospace;
+
+  --panel-w: 300px;
+  --measure: 800px;  /* one content column inside the sheet: text, figures and code alike */
+  --sheet-max: 1100px;
+  --gap: 20px;       /* panel: left, top and bottom are the same */
+  --gap-y: var(--gap);
+  --between: clamp(28px, 3.5vw, 56px);   /* least space either side of the sheet */
+  /* The sheet is centred in the area right of the panel, with the same space on its left
+     and right. Used inside margins, where % is the page width without the scrollbar. */
+  --side: max(var(--between), (100% - var(--gap) - var(--panel-w) - var(--sheet-max)) / 2);
+  --radius: 18px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; scrollbar-color: rgba(36, 87, 214, 0.35) transparent; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 15.5px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(36, 87, 214, 0.2); }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+:lang(ko) { word-break: keep-all; line-break: strict; }
+
+.skip { position: absolute; left: -999px; top: 8px; z-index: 50; padding: 8px 14px; border-radius: 10px; background: var(--ink); color: #fff; }
+.skip:focus { left: 12px; }
+
+.icon { width: 20px; height: 20px; flex: none; }
+
+/* ---------- the colour field ---------- */
+
+.field { position: fixed; inset: -3%; z-index: -1; pointer-events: none; background: var(--ground) url("field.svg") center / cover no-repeat; }
+
+/* ---------- glass ---------- */
+
+.glass {
+  background: var(--glass-thin);
+  -webkit-backdrop-filter: var(--blur-thin);
+  backdrop-filter: var(--blur-thin);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- side panel ---------- */
+
+.panel {
+  position: fixed;
+  top: var(--gap-y); bottom: var(--gap-y); left: var(--gap);
+  width: var(--panel-w);
+  border-radius: var(--radius);
+  padding: 32px 26px 24px;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* The site's name sits above the person, as it does in the phone's top bar. */
+.brand, .mbar-name { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.brand { display: block; margin: -6px 0 24px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); transition: color 200ms var(--ease); }
+.brand:hover, .mbar-name:hover { color: var(--accent-ink); }
+.who { display: block; color: inherit; text-decoration: none; }
+.avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; box-shadow: 0 8px 24px -8px rgba(30, 41, 99, 0.35); border: 1px solid var(--glass-edge); }
+.name { display: block; margin-top: 22px; font-size: 23px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+.role { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.role a { color: inherit; text-decoration: underline; text-decoration-color: rgba(36, 87, 214, 0.35); text-underline-offset: 3px; }
+.role a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
+
+.nav { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 2px; }
+.nav a {
+  display: flex; align-items: center;
+  padding: 8px 12px; border-radius: 8px;
+  color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 450;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease);
+}
+.nav a:hover { background: rgba(255, 255, 255, 0.55); color: var(--ink); }
+.nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.82); color: var(--accent-ink); font-weight: 550; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+
+.panel > * { flex-shrink: 0; } /* a short panel scrolls; nothing is squashed onto the links */
+.toc { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--rule); }
+/* Short laptop screens: tighten the panel so the TOC still fits without scrolling. */
+@media (min-width: 981px) and (max-height: 820px) {
+  .panel { padding: 24px 22px 18px; }
+  .brand { margin: -4px 0 16px; padding-bottom: 12px; }
+  .avatar { width: 64px; height: 64px; }
+  .name { margin-top: 14px; font-size: 20px; }
+  .nav { margin-top: 20px; }
+  .nav a { padding-top: 6px; padding-bottom: 6px; }
+  .toc { margin-top: 18px; padding-top: 14px; }
+  .toc a { padding-top: 3px; padding-bottom: 3px; }
+  .links { padding-top: 16px; }
+}
+.toc-title { margin: 0 0 8px; padding: 0 14px; font-size: 11.5px; font-weight: 550; color: var(--panel-ink-3); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { display: block; padding: 5px 14px; border-radius: 9px; color: var(--ink-2); font-size: 13px; line-height: 1.4; text-decoration: none; }
+.toc a:hover { background: rgba(255, 255, 255, 0.55); color: var(--ink); }
+.toc .l3 a { padding-left: 28px; font-size: 12.5px; color: var(--panel-ink-3); }
+
+.links { margin-top: auto; padding-top: 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+.icon-link { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink-2); transition: color 160ms var(--ease); }
+.icon-link:hover { color: var(--accent-ink); }
+
+/* ---------- reading sheet ---------- */
+
+.main {
+  position: relative;
+  margin: var(--gap) var(--side) var(--gap) calc(var(--gap) + var(--panel-w) + var(--side));
+  max-width: var(--sheet-max);
+  min-height: calc(100vh - var(--gap-y) * 2);
+  padding: 72px clamp(28px, 6vw, 96px) 40px;
+  border-radius: var(--radius);
+  background: var(--glass-thick);
+  -webkit-backdrop-filter: var(--blur-thick);
+  backdrop-filter: var(--blur-thick);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.foot { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ink-3); }
+.foot a { color: inherit; }
+
+/* ---------- home ---------- */
+
+.m-id { display: none; }
+
+/* The front page opens on one full screen: the bay at dawn and a single glass card.
+   The side panel waits until the cover scrolls away (body.at-cover, set by a small script). */
+.cover {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-start;
+  min-height: 100vh; min-height: 100svh;
+  padding: clamp(96px, 17vh, 190px) max(6vw, 40px) 40px;
+  background: var(--ground) url("../img/cover.webp") center bottom / cover no-repeat;
+}
+.cover-card {
+  max-width: 560px; padding: 34px 38px 30px; border-radius: var(--radius);
+  animation: rise 900ms 120ms var(--ease) both;
+}
+.cover .statement { font-size: clamp(31px, 3.7vw, 46px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 500; }
+.cover-role { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.cover-role b { font-weight: 600; color: var(--ink); }
+.cover-role a { color: inherit; text-decoration-color: rgba(15, 23, 42, 0.25); }
+.cover-role a:hover { color: var(--accent-ink); }
+.cover-nav { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.cover-nav a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 0;
+  font-size: 15px; font-weight: 550; color: var(--ink);
+  text-decoration: underline; text-decoration-color: rgba(15, 23, 42, 0.22); text-underline-offset: 0.28em;
+  transition: color 200ms var(--ease), text-decoration-color 200ms var(--ease);
+}
+.cover-nav a .icon { width: 15px; height: 15px; color: var(--ink-3); transition: transform 240ms var(--ease), color 200ms var(--ease); }
+.cover-nav a:hover { color: var(--accent-ink); text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+.cover-nav a:hover .icon { color: currentColor; transform: translateX(3px); }
+.cover-down {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 12px; color: var(--ink-3); text-decoration: none; animation: rise 900ms 500ms var(--ease) both;
+}
+.cover-down .icon { width: 18px; height: 18px; transform: rotate(90deg); }
+.cover-down:hover { color: var(--ink); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.cover-down { animation-name: rise-c; }
+@keyframes rise-c { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* The cover and the content each hold the screen: a scroll that stops close to either edge settles
+   onto it, so the content does not slip back to the cover by accident. Inside the content
+   scrolling is free. The margins cancel the page's 96px scroll padding. */
+html:has(.kind-home) { scroll-snap-type: y proximity; }
+/* Touch has no wheel to hold back, so there the snap itself is firm. */
+@media (pointer: coarse) { html:has(.kind-home) { scroll-snap-type: y mandatory; } }
+.cover { scroll-snap-align: start; scroll-margin-top: -96px; }
+.kind-home .main { scroll-snap-align: start; scroll-margin: calc(var(--gap-y) - 96px) 0 64px; }
+
+/* The panel glides in from the left once the cover has gone, its contents settling a beat behind
+   it; it leaves faster than it arrives. */
+.js .kind-home .panel { opacity: 0; transform: translateX(-26px); visibility: hidden; transition: opacity 240ms ease-in, transform 300ms ease-in, visibility 0s 300ms; }
+.js .kind-home.past-cover .panel { opacity: 1; transform: none; visibility: visible; transition: opacity 560ms var(--ease), transform 820ms var(--ease), visibility 0s; }
+.js .kind-home .panel > * { opacity: 0; transform: translateY(8px); transition: opacity 200ms ease-in, transform 0s 300ms; }
+.js .kind-home.past-cover .panel > * { opacity: 1; transform: none; transition: opacity 560ms var(--ease) calc(110ms + var(--i, 0) * 50ms), transform 720ms var(--ease) calc(110ms + var(--i, 0) * 50ms); }
+.panel > :nth-child(2), .mmenu-sheet li:nth-child(2) { --i: 1; }
+.panel > :nth-child(3), .mmenu-sheet li:nth-child(3) { --i: 2; }
+.panel > :nth-child(4), .mmenu-sheet li:nth-child(4) { --i: 3; }
+.panel > :nth-child(5), .mmenu-sheet li:nth-child(5) { --i: 4; }
+.panel > :nth-child(6), .mmenu-sheet li:nth-child(6) { --i: 5; }
+.panel > :nth-child(7), .mmenu-sheet li:nth-child(7) { --i: 6; }
+
+/* Moving between pages: the two pages cross-fade, so the panel and the ground, which are the
+   same on both, hold still while the content changes and settles upward. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  body:not(.kind-home) .main > * { animation: arrive 640ms var(--ease) backwards; }
+  html { scroll-behavior: smooth; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+@media (min-width: 981px) and (max-width: 1320px) { .cover { padding-top: clamp(64px, 11vh, 150px); } .cover-card { max-width: min(560px, 48vw); } }
+.kind-home .intro .block-h { margin-top: 0; }
+.motto { margin: 0 0 40px; font-size: clamp(28px, 4.2vw, 52px); line-height: 1.1; font-weight: 500; letter-spacing: -0.025em; color: var(--ink); }
+
+.main > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.intro { max-width: var(--measure); }
+.statement { margin: 0; font-size: clamp(24px, 2.6vw, 31.5px); line-height: 1.25; font-weight: 450; letter-spacing: -0.015em; color: var(--ink); }
+/* *words* in the statement: serif italic, same ink as the rest. */
+.statement em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.005em; }
+.about { margin-top: 22px; color: var(--ink-2); }
+
+.block { margin-top: 72px; }
+.block-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule-2); }
+.block-h h2, .year-h { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.005em; color: var(--ink); }
+.more { font-size: 13px; color: var(--ink-3); text-decoration: none; }
+.more:hover { color: var(--accent-ink); text-decoration: underline; }
+
+/* rows: posts, talks */
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { border-bottom: 1px solid var(--rule); }
+.row > a, .row.talk { display: grid; gap: 4px; padding: 18px 0; color: inherit; text-decoration: none; }
+.row > a:hover .title { color: var(--accent-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.meta { font: 400 13px/1.4 var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.title { font-size: 17.5px; font-weight: 550; letter-spacing: -0.005em; line-height: 1.35; }
+.sum { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
+.small-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.small-link .icon { width: 16px; height: 16px; }
+
+/* publications */
+.pubs { list-style: none; margin: 0; padding: 0; }
+.pub { display: grid; gap: 3px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.pub-title { font-size: 16px; font-weight: 550; letter-spacing: -0.01em; line-height: 1.4; }
+.pub-authors { font-size: 14px; color: var(--ink-2); }
+.pub-authors .me { color: var(--ink); font-weight: 600; }
+.pub-venue { font-size: 14px; color: var(--ink-3); }
+.pub-status { font-size: 13px; color: var(--accent-ink); }
+.pub-links { display: flex; gap: 16px; margin-top: 4px; }
+.pub-links a { font-size: 13px; }
+
+/* list pages */
+.page-h { margin-bottom: 40px; }
+.page-h h1 { margin: 0; font-size: clamp(29.5px, 3.6vw, 40.5px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.lede { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.year { margin-top: 44px; }
+.year-h { padding-bottom: 10px; border-bottom: 1px solid var(--rule-2); font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.empty { color: var(--ink-3); }
+
+.button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 500; text-decoration: none; box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.5); }
+.button:hover { background: var(--accent-ink); }
+.cv-frame { display: block; width: 100%; height: 80vh; margin-top: 28px; border-radius: 18px; }
+
+/* ---------- post ---------- */
+
+.post-h { margin-bottom: 44px; }
+.crumb { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); text-decoration: none; }
+.crumb .icon { width: 16px; height: 16px; }
+.crumb:hover { color: var(--accent-ink); }
+.post-h h1 { margin: 18px 0 0; font-size: clamp(27.5px, 3.6vw, 38.5px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; }
+.post-h .meta { margin-top: 18px; }
+
+.prose { --fs: 17px; --fs-ko: 16px; font-family: var(--serif); font-size: var(--fs); line-height: 1.72; color: #1E293B; }
+
+.kind-page .prose, .about.prose { --fs: 15.5px; font-family: var(--sans); font-size: var(--fs); line-height: 1.65; }
+/* Korean posts differ only in the running text: its face, size and leading. The .prose box
+   itself keeps the English size, so equations, code, figures, captions and tables (and the
+   space around them) come out identical in both languages. Captions and tables already reach
+   Pretendard for Hangul through the --sans fallback. */
+.prose:lang(ko) > :is(p, ul, ol, blockquote) { font-family: var(--ko); font-size: var(--fs-ko); line-height: 1.8; }
+.prose:lang(ko) > :is(h2, h3, h4) { font-family: var(--ko); letter-spacing: -0.01em; }
+html[lang="ko"] .post-h :is(h1, .lede),
+:is(.title, .sum)[lang="ko"] { font-family: var(--ko); letter-spacing: -0.01em; }
+.prose > * + * { margin-top: 1.05em; }
+.prose p, .prose ul, .prose ol { margin-bottom: 0; }
+.prose h2, .prose h3, .refs h2 { font-family: var(--sans); color: var(--ink); letter-spacing: -0.02em; line-height: 1.25; }
+.prose h2, .refs h2 { margin: 2.2em 0 0.55em; font-size: 24px; font-weight: 600; }
+.prose h3 { margin: 1.8em 0 0.4em; font-size: 18.5px; font-weight: 600; }
+.prose h2 + *, .prose h3 + * { margin-top: 0; }
+.prose strong { font-weight: 600; color: var(--ink); }
+.prose li + li { margin-top: 0.35em; }
+.prose blockquote { margin: 1.4em 0; padding: 14px 20px; border-radius: 8px; background: var(--tint); border: 1px solid rgba(36, 87, 214, 0.14); color: var(--ink-2); }
+.prose blockquote > :first-child { margin-top: 0; }
+.prose hr { border: 0; height: 1px; background: var(--rule-2); margin: 2.4em 0; }
+.prose :not(pre) > code { font: calc(var(--fs) * 0.84) var(--mono); padding: 0.12em 0.4em; border-radius: 6px; background: rgba(15, 23, 42, 0.055); }
+.cite { font-family: var(--sans); font-size: 0.82em; white-space: nowrap; }
+.cite a, .eqref { text-decoration: none; font-variant-numeric: tabular-nums; }
+.cite a:hover, .eqref:hover { text-decoration: underline; }
+
+/* equations */
+.equation { display: flex; align-items: center; gap: 16px; margin: 1.5em 0; }
+.eq-body { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.eq-body .katex-display { margin: 0; }
+.eq-no { flex: none; font: 400 15.5px var(--serif); color: var(--ink-2); }
+.equation:target { background: var(--tint); border-radius: 12px; }
+.katex { font-size: 1.08em; }
+/* Inline math and code follow the English body size in every language. */
+.prose .katex { font-size: calc(var(--fs) * 1.08); }
+.prose :is(h2, h3, h4) .katex { font-size: 1.08em; }
+.prose :is(h2, h3, h4) code { font-size: 0.84em; }
+.math-error { color: #B91C1C; }
+
+/* code */
+.code { position: relative; margin: 1.6em 0; border-radius: 10px; background: rgba(248, 250, 252, 0.9); border: 1px solid var(--rule); box-shadow: inset 0 1px 0 #fff; }
+/* The UA sheet gives code/kbd/samp the bare "monospace" family, which on a lang="ko" page
+   resolves to a Korean system face (Gulimche etc.). Always name ours. */
+code, kbd, samp, pre { font-family: var(--mono); }
+.code pre code { font: inherit; }
+button, input, select, textarea { font: inherit; }
+.code pre { margin: 0; padding: 18px 22px; overflow-x: auto; background: transparent !important; font: 13px/1.65 var(--mono); tab-size: 4; }
+.code-lang + pre { padding-top: 38px; }
+.code-lang { position: absolute; top: 12px; right: 16px; font: 500 10.5px var(--mono); color: var(--ink-3); }
+
+/* figures, tables */
+.prose figure { margin: 2em 0; }
+.prose figure img { width: 100%; height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--rule); }
+.prose figcaption { margin-top: 10px; font: 13.5px/1.5 var(--sans); color: var(--ink-2); }
+.fig-no { font-weight: 600; color: var(--ink); }
+.table-wrap { overflow-x: auto; margin: 1.6em 0; }
+.prose table { border-collapse: collapse; font: 14px/1.5 var(--sans); font-variant-numeric: tabular-nums; min-width: 100%; }
+.prose th, .prose td { padding: 9px 14px; border-bottom: 1px solid var(--rule); text-align: left; }
+.prose th { font-weight: 600; border-bottom-color: var(--rule-2); }
+
+/* references, citation, pager */
+
+.refs ol { padding-left: 1.6em; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.refs li { padding-left: 4px; margin-top: 8px; }
+.refs li:target { background: var(--tint); border-radius: 8px; }
+
+.citeme { margin-top: 48px; border-radius: 10px; border: 1px solid var(--rule); background: rgba(255, 255, 255, 0.55); }
+.citeme summary { cursor: pointer; padding: 14px 18px; font-size: 14px; font-weight: 500; list-style: none; display: flex; align-items: center; gap: 8px; }
+.citeme summary::-webkit-details-marker { display: none; }
+.citeme summary .icon { width: 16px; height: 16px; color: var(--ink-3); transition: transform 200ms var(--ease); }
+.citeme[open] summary .icon { transform: rotate(90deg); }
+.citeme pre { margin: 0; padding: 0 18px 16px; overflow-x: auto; font: 12px/1.6 var(--mono); color: var(--ink-2); }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; }
+.pager a { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--rule); background: rgba(255, 255, 255, 0.55); color: inherit; text-decoration: none; transition: background-color 220ms var(--ease), border-color 220ms var(--ease); }
+.pager a:hover { background: #fff; border-color: rgba(36, 87, 214, 0.25); }
+.pager .title { font-size: 14.5px; }
+.pager-label { font-size: 12px; color: var(--ink-3); }
+.pager-next { text-align: right; }
+
+/* ---------- mobile bar ---------- */
+
+.mbar { display: none; }
+
+@media (max-width: 980px) {
+  :root { --gap: 12px; --gap-y: 12px; --radius: 14px; }
+  .panel { display: none; }
+  .mbar {
+    position: sticky; top: var(--gap); z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    margin: var(--gap); padding: 8px 8px 8px 18px; border-radius: 14px;
+  }
+  .mmenu summary { list-style: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; cursor: pointer; color: var(--ink); transition: background-color 260ms var(--ease); }
+  .mmenu summary::-webkit-details-marker { display: none; }
+  .mmenu[open] summary { background: rgba(255, 255, 255, 0.8); }
+  .mmenu-sheet { position: absolute; right: 0; left: 0; top: calc(100% + 8px); padding: 14px; border-radius: 14px; background: #FAFBFF; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgba(15, 23, 42, 0.06); box-shadow: 0 24px 48px -12px rgba(30, 41, 99, 0.3); transform-origin: 100% 0; transition: opacity 280ms var(--ease), transform 460ms var(--ease); }
+  /* The sheet unfolds from the menu button and folds back faster; the list follows it in. */
+  .mmenu:not([open]) .mmenu-sheet { opacity: 0; transform: translateY(-10px) scale(0.96); transition: opacity 160ms ease-in, transform 200ms ease-in; }
+  @starting-style { .mmenu[open] .mmenu-sheet { opacity: 0; transform: translateY(-10px) scale(0.96); } }
+  .mmenu::details-content { transition: content-visibility 200ms allow-discrete; }
+  .mmenu[open] .mmenu-sheet :is(li, .links) { animation: arrive 460ms var(--ease) calc(60ms + var(--i, 5) * 35ms) backwards; }
+  .mmenu-sheet .nav a[aria-current="page"] { background: var(--tint); box-shadow: none; }
+  .m-id { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .m-id .avatar { width: 56px; height: 56px; }
+  .m-id .name { margin: 0; font-size: 17.5px; }
+  .m-id .role { margin: 2px 0 0; font-size: 12.5px; }
+  .mmenu-sheet .nav { margin: 0; }
+  .mmenu-sheet .links { padding: 12px 6px 4px; }
+  .main { margin: 0 var(--gap) var(--gap); padding: 40px 22px 28px; min-height: 0; background: rgba(255, 255, 255, 0.66); }
+  .block { margin-top: 56px; }
+  .prose { --fs: 16px; --fs-ko: 15.5px; }
+  .pager { grid-template-columns: 1fr; }
+  .cover { padding: 72px 18px 72px; background-image: url("../img/cover-m.webp"); }
+  .cover-card { padding: 26px 24px 22px; }
+  .kind-home .mbar { margin-top: var(--gap); }
+  .kind-home .main { scroll-margin-top: -13px; } /* the bar (59px) and its gaps stay above the content */
+}
+
+/* Use the space below the card when a short screen would crop the portrait
+   through the towers. They start 37.5% of the image height from the bottom. */
+@media (max-width: 980px) and (min-aspect-ratio: 1/2),
+       (max-width: 980px) and (max-height: 740px) {
+  .cover {
+    isolation: isolate;
+    background-position: center top;
+    background-size: 100% 161%;
+  }
+  .cover::after {
+    content: "";
+    flex: 1;
+    margin: -64px -18px -72px;
+    z-index: -1;
+    pointer-events: none;
+    --scene-height: min(216.67vw, 160svh, calc((100% - 80px) / 0.375));
+    background: linear-gradient(transparent calc(100% - 62px), var(--ground) calc(100% - 40px)),
+                url("../img/cover-m.webp") center bottom / 100% var(--scene-height) no-repeat;
+    mask-image: linear-gradient(transparent, black 76px);
+  }
+}
+
+/* On landscape phones the available sky is beside the card. */
+@media (min-width: 740px) and (max-width: 980px) and (max-height: 540px) {
+  .cover {
+    background-image: linear-gradient(transparent 67%, var(--ground) 94%), url("../img/cover-m.webp");
+    background-size: 100% 100%, 100% 155%;
+  }
+  .cover::after {
+    position: absolute;
+    margin: 0;
+    inset: 0 0 0 550px;
+    --scene-height: 140%;
+    mask-image: linear-gradient(to right, transparent, black 65px);
+  }
+}
+
+/* Keep both shores in view and carry the printed sky up behind the card. */
+@media (min-width: 981px) and (max-width: 1320px),
+       (min-width: 1321px) and (max-height: 870px) {
+  .cover {
+    /* Never squash the plate by more than about a tenth: 56.25vw is its natural height. */
+    --scene-height: max(clamp(34%, calc(133% - 426px), 77%), 49.5vw);
+    background-image: linear-gradient(transparent 90%, var(--ground) 94%), url("../img/cover.webp");
+    background-size: 100% 100%, 100% var(--scene-height);
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(var(--scene-height) - 18%);
+    pointer-events: none;
+    background: url("../img/cover.webp") center top / 100% 360% no-repeat;
+    mask-image: linear-gradient(black max(58%, calc(100% - 18vh)), transparent);
+  }
+}
+
+/* Short, wide screens: a smaller card set higher, so it stays in the sky. */
+@media (min-width: 1321px) and (max-height: 870px) {
+  .cover { padding-top: clamp(36px, 7vh, 90px); }
+  .cover-card { padding: 28px 34px 24px; }
+  .cover .statement { font-size: clamp(30px, 5.4vh, 46px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field, .cover-card, .cover-down, .main > *, .mmenu-sheet * { animation: none !important; }
+  * { transition-duration: 0ms !important; }
+}
+
+@media print {
+  .field, .panel, .mbar, .pager, .citeme, .foot, .cover { display: none; }
+  .main { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; backdrop-filter: none; }
+}
