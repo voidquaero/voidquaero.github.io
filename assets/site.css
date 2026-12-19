@@ -162,7 +162,7 @@ p, li { text-wrap: pretty; }
 .m-id { display: none; }
 
 /* The front page opens on one full screen: the bay at dawn and a single glass card.
-   The side panel waits until the cover scrolls away (body.at-cover, set by a small script). */
+   The side panel waits until the cover scrolls away (body.past-cover, set by a small script). */
 .cover {
   position: relative; display: flex; flex-direction: column; justify-content: flex-start;
   min-height: 100vh; min-height: 100svh;
@@ -247,16 +247,63 @@ html:has(.kind-home) { scroll-snap-type: y proximity; }
 .more { font-size: 13px; color: var(--ink-3); text-decoration: none; }
 .more:hover { color: var(--accent-ink); text-decoration: underline; }
 
-/* rows: posts, talks */
+/* rows: posts, activities */
 .rows { list-style: none; margin: 0; padding: 0; }
 .row { border-bottom: 1px solid var(--rule); }
-.row > a, .row.talk { display: grid; gap: 4px; padding: 18px 0; color: inherit; text-decoration: none; }
+.row > a, .row.plain { display: grid; gap: 4px; padding: 18px 0; color: inherit; text-decoration: none; }
 .row > a:hover .title { color: var(--accent-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .meta { font: 400 13px/1.4 var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .title { font-size: 17.5px; font-weight: 550; letter-spacing: -0.005em; line-height: 1.35; }
 .sum { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
-.small-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.small-link .icon { width: 16px; height: 16px; }
+
+/* activities: cards with a cover photo, then a photo gallery on each page */
+.act-n { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-3); }
+.act-n .icon { width: 14px; height: 14px; }
+.acts { list-style: none; margin-top: 0; margin-bottom: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 30px 22px; }
+.act a { display: grid; gap: 4px; color: inherit; text-decoration: none; }
+.act-img { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: 8px; overflow: hidden; border-radius: 12px; background: rgba(15, 23, 42, 0.06); box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 14px 30px -18px rgba(30, 41, 99, 0.45); }
+.act-img img, .gallery img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 520ms var(--ease); }
+.act-img .act-n { position: absolute; right: 8px; bottom: 8px; padding: 4px 9px; border-radius: 999px; color: var(--ink); background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); border: 1px solid var(--glass-edge); }
+.act .title { font-size: 16px; }
+.act a:hover img, .gallery a:hover img { transform: scale(1.03); }
+.act a:hover .title { color: var(--accent-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.acts + .year { margin-top: 64px; }
+
+/* Rows of photos in their own proportions, each row filled to both edges. */
+.activity .prose + .gallery { margin-top: 36px; }
+.gallery { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gallery li { flex: var(--ar) 1 calc(var(--ar) * 190px); aspect-ratio: var(--ar); overflow: hidden; border-radius: 10px; background: rgba(15, 23, 42, 0.06); }
+.gallery::after { content: ""; flex: 10 1 0; }
+.gallery a { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+
+/* The photo viewer: the page dims a little and blurs behind the photo; the description sits on
+   a glass card under it. */
+.lightbox { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 60px 72px 22px; border: 0; background: rgba(15, 23, 42, 0.38); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); color: var(--ink); overflow: hidden; }
+.lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 16px; animation: lb-in 280ms var(--ease); }
+.lightbox::backdrop { background: transparent; }
+.lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; object-fit: contain; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 30px 70px -24px rgba(15, 23, 42, 0.65); }
+.lb-bar { margin: 0; max-width: min(680px, 100%); padding: 10px 18px; display: flex; align-items: baseline; gap: 14px; border-radius: 14px; background: var(--glass-thick); font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.lb-caption:lang(ko) { font-family: var(--ko); }
+.lb-count { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-3); white-space: nowrap; }
+.lb-btn { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--glass-edge); border-radius: 50%; background: var(--glass-thick); color: var(--ink); cursor: pointer; box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.45); transition: background 160ms var(--ease), color 160ms var(--ease); }
+.lb-btn:hover { background: #fff; color: var(--accent-ink); }
+.lb-btn .icon { width: 20px; height: 20px; }
+.lb-close { top: 10px; right: 14px; }
+.lb-prev { left: 14px; top: 50%; translate: 0 -50%; }
+.lb-next { right: 14px; top: 50%; translate: 0 -50%; }
+.lightbox.one :is(.lb-prev, .lb-next, .lb-count) { display: none; }
+.lightbox.one .lb-bar:has(.lb-caption[hidden]) { display: none; }
+@keyframes lb-in { from { opacity: 0; } }
+@keyframes lb-photo { from { opacity: 0; transform: scale(0.96); } }
+.lightbox[open] img { animation: lb-photo 360ms var(--ease); }
+@media (max-width: 700px) {
+  .acts { grid-template-columns: repeat(2, 1fr); gap: 24px 14px; }
+  .gallery li { flex-basis: calc(var(--ar) * 104px); }
+  .lightbox { padding: 62px 10px 74px; }
+  .lb-prev, .lb-next { top: auto; bottom: 14px; translate: none; }
+  .lb-bar { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .act-img img, .gallery img { transition: none; } .lightbox[open], .lightbox[open] img { animation: none; } }
 
 /* publications */
 .pubs { list-style: none; margin: 0; padding: 0; }
